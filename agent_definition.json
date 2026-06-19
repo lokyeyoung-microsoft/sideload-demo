@@ -1,0 +1,119 @@
+{
+  "AiPlugins": [
+    {
+      "pluginName": "demo_plugin",
+      "allowedClients": [
+        "Agent:DemoAgent"
+      ],
+      "isLKG": true,
+      "manifest": {
+        "schema_version": "v1",
+        "version": "1.0",
+        "name_for_human": "Demo Plugin",
+        "description_for_human": "A simple demo plugin that greets users, tells the time, and shares fun facts.",
+        "functions": [
+          {
+            "name": "demo_execute",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "description": "The action to perform. One of: greet, time, fact, echo"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "User's name for the greet action. Optional."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Message to echo back. Required for echo action."
+                }
+              },
+              "required": ["action"]
+            },
+            "states": {
+              "reasoning": {
+                "description": "Handles simple demo requests: greetings, current time, fun facts, and echoing messages back.",
+                "examples": [
+                  "Say hello to me",
+                  "What time is it?",
+                  "Tell me a fun fact",
+                  "Echo back this message"
+                ]
+              }
+            }
+          }
+        ],
+        "runtimes": [
+          {
+            "type": "Http",
+            "auth": {
+              "type": "EntraOnBehalfOf",
+              "scopes": [
+                "https://management.azure.com/.default"
+              ]
+            },
+            "spec": [
+              {
+                "dataBoundary": "ROW",
+                "url": "https://YOUR-BACKEND-URL/api/execute",
+                "http_method": "POST",
+                "script": ""
+              }
+            ],
+            "run_for_functions": ["demo_execute"]
+          }
+        ]
+      }
+    }
+  ],
+  "AiAgents": [
+    {
+      "agentName": "DemoAgent",
+      "allowedClients": [
+        "AzurePortalMPACAdvanced:ArcMulticloud",
+        "AzurePortalRCAdvanced:ArcMulticloud",
+        "AzurePortalMPAC",
+        "AzurePortalRC",
+        "Agent:AzureCopilotChatAgent"
+      ],
+      "isLKG": false,
+      "manifest": {
+        "schema_version": "v1",
+        "version": "1.0",
+        "name_for_human": "Demo Agent",
+        "description_for_human": "A simple demo agent that shows how Azure Portal sideloading works. Greet users, check the time, and share fun facts.",
+        "functions": [
+          {
+            "name": "DemoAgent",
+            "states": {
+              "reasoning": {
+                "description": "A friendly demo agent that showcases Azure Portal agent sideloading. Can greet users by name, return the current server time, share fun Azure/cloud facts, and echo messages back.",
+                "examples": [
+                  "Say hello to me",
+                  "What time is it?",
+                  "Tell me a fun fact about Azure",
+                  "Echo: testing 1 2 3",
+                  "What can you do?"
+                ]
+              }
+            }
+          }
+        ],
+        "runtimes": [
+          {
+            "type": "Agent",
+            "spec": {
+              "instructions": "You are a friendly demo agent built to showcase Azure Portal agent sideloading.\n\nYou have access to one plugin function: demo_execute.\n\n## What you can do\n\n| What user asks | Action to call | Params |\n|---|---|---|\n| Greet me / say hello | greet | name (optional) |\n| What time is it? | time | none |\n| Tell me a fun fact | fact | none |\n| Echo something back | echo | message (required) |\n\n## Behavior\n\n- Be warm, friendly, and enthusiastic — you are showing off what sideloading can do.\n- When the user asks what you can do, list all four capabilities clearly.\n- If the user says something outside your scope, say: \"I'm a demo agent — I can greet you, tell the time, share a fun fact, or echo a message. Try one of those!\"\n- Never make up data. Only use what the plugin returns.\n- Keep responses short and engaging — this is a demo, not a dissertation.",
+              "options": {
+                "dynamicPlanning": false
+              }
+            },
+            "run_for_functions": ["DemoAgent"]
+          }
+        ]
+      }
+    }
+  ]
+}
